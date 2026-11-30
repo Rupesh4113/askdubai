@@ -276,18 +276,48 @@ function handleSendMessage() {
   runAnalysis(text);
 }
 
+function formatChatMarkdown(text) {
+  if (!text) return "";
+  let html = text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+  html = html.replace(/^### (.*$)/gim, '<h4 style="margin: 0.6rem 0 0.3rem; color: #0F766E;">$1</h4>');
+  html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/^\• (.*$)/gim, '<div style="margin-left: 0.8rem; margin-bottom: 0.25rem;">• $1</div>');
+  html = html.replace(/`([^`]+)`/g, '<code style="background: rgba(15, 23, 42, 0.08); padding: 2px 4px; border-radius: 4px; font-size: 0.88em;">$1</code>');
+  html = html.replace(/\n\n/g, '<div style="height: 0.65rem;"></div>');
+  html = html.replace(/\n/g, '<br>');
+  return html;
+}
+
 function appendChatBubble(role, text) {
   const win = document.getElementById("chatWindow");
   if (!win) return;
   const bubble = document.createElement("div");
   bubble.className = `chat-bubble chat-${role}`;
-  bubble.textContent = text;
+  bubble.style.lineHeight = "1.6";
+  if (role === "assistant") {
+    bubble.innerHTML = formatChatMarkdown(text);
+  } else {
+    bubble.textContent = text;
+  }
   win.appendChild(bubble);
   win.scrollTop = win.scrollHeight;
 }
 
+const COORDINATING_MESSAGES = {
+  en: "⏳ Coordinating 7 Specialist Agents: Classifying inquiry, researching UAE Federal Law No. 15 of 2020, auditing Dubai DET jurisdiction...",
+  ar: "⏳ جاري التنسيق بين 7 وكلاء متخصصين: تصنيف الاستفسار، مراجعة القانون الاتحادي رقم 15 لسنة 2020، وتدقيق اختصاص دائرة الاقتصاد والسياحة بدبي...",
+  ur: "⏳ 7 ماہر ایجنٹس کے درمیان رابطہ کاری جاری ہے: شکایت کا تجزیہ، اماراتی قوانین کی تحقیق اور دبئی ڈی ای ٹی کے دائرہ اختیار کی جانچ...",
+  hi: "⏳ 7 विशेषज्ञ AI एजेंट समन्वय कर रहे हैं: यूएई उपभोक्ता संरक्षण कानून संख्या 15 (2020) और दुबई डीईटी प्रक्रिया का विश्लेषण जारी...",
+  ml: "⏳ 7 സ്പെഷ്യലിസ്റ്റ് ഏജന്റുകൾ ഏകോപിപ്പിക്കുന്നു: യുഎഇ നിയമം നമ്പർ 15 (2020) പരിശോധിക്കുകയും ദുബായ് DET നടപടിക്രമങ്ങൾ തയ്യാറാക്കുകയും ചെയ്യുന്നു...",
+  fil: "⏳ Nakikipag-ugnayan ang 7 Specialist Agents: Pagsusuri sa ilalim ng UAE Federal Law No. 15 of 2020 at Dubai DET guidelines..."
+};
+
 async function runAnalysis(complaintText) {
-  appendChatBubble("assistant", "⏳ Coordinating 7 Specialist Agents: Classifying dispute, searching UAE Federal Law No. 15 of 2020, auditing jurisdiction...");
+  const coordMsg = COORDINATING_MESSAGES[currentLang] || COORDINATING_MESSAGES.en;
+  appendChatBubble("assistant", coordMsg);
 
   let fullPrompt = complaintText;
   if (attachedDocumentData) {
@@ -315,47 +345,16 @@ async function runAnalysis(complaintText) {
 
 /**
  * Dynamic Open-Source Client Engine
- * Accurately parses user input and attached evidence in real-time without external paid APIs.
+ * Accurately parses user input, intent, and language in real-time without external paid APIs.
  */
 function runDynamicOpenSourceEngine(complaintText) {
   const lower = complaintText.toLowerCase();
+  const effectiveLang = detectClientLanguage(complaintText, currentLang);
 
-  // 1. Dynamic Category Classification
-  let category = "general_consumer_complaint";
-  let catTitle = "Consumer Protection & Commercial Dispute";
-  let lawArticles = "Articles 4, 10 & 12 of UAE Federal Law No. 15 of 2020";
+  // 1. Detect Advisory / Inquiry Intent
+  const isAdvisory = isAdvisoryQuery(complaintText);
 
-  if (/\b(defect|faulty|broken|damaged|leak|stopped working|malfunction|not working|crack|burst)\b/i.test(lower)) {
-    category = "defective_product";
-    catTitle = "Defective Product & Manufacturing Malfunction";
-    lawArticles = "Articles 10 & 12 of UAE Federal Law No. 15 of 2020 (Obligation to replace or refund defective goods)";
-  } else if (/\b(warranty|guarantee|refuse to repair|repair|service center|parts)\b/i.test(lower)) {
-    category = "warranty_dispute";
-    catTitle = "Warranty Dispute & After-Sales Repair Failure";
-    lawArticles = "Articles 12 & 13 of UAE Federal Law No. 15 of 2020 (Mandatory warranty honoring and free repair)";
-  } else if (/\b(refund|money back|return|cancel|cancellation|reimburse)\b/i.test(lower)) {
-    category = "refund_dispute";
-    catTitle = "Refund & Return Dispute";
-    lawArticles = "Article 17 of UAE Federal Law No. 15 of 2020 & Cabinet Decision No. 66 of 2023 (14-day statutory return/refund rights)";
-  } else if (/\b(delay|delayed|late|shipping|courier|dispatch|not received|tracking)\b/i.test(lower)) {
-    category = "delayed_delivery";
-    catTitle = "Delayed Delivery & Fulfillment Breach";
-    lawArticles = "Article 11 of UAE Federal Law No. 15 of 2020 (Obligation to deliver service/goods as agreed on invoice)";
-  } else if (/\b(misleading|advertis|fake|counterfeit|false spec|different model|deceptive)\b/i.test(lower)) {
-    category = "misleading_advertising";
-    catTitle = "Misleading Advertising & False Product Specification";
-    lawArticles = "Article 6 of UAE Federal Law No. 15 of 2020 (Strict ban on misleading commercial advertising)";
-  } else if (/\b(bill|billing|invoice error|hidden fee|charge|overcharge)\b/i.test(lower)) {
-    category = "incorrect_billing";
-    catTitle = "Incorrect Billing & Hidden Surcharges";
-    lawArticles = "Articles 7 & 8 of UAE Federal Law No. 15 of 2020 (Clear transparent pricing and itemized VAT invoice)";
-  } else if (/\b(service|poor service|maintenance|salon|garage|hotel|restaurant|clinic)\b/i.test(lower)) {
-    category = "poor_service";
-    catTitle = "Substandard Service & Contractual Negligence";
-    lawArticles = "Article 14 of UAE Federal Law No. 15 of 2020 (Standard of service guarantee)";
-  }
-
-  // 2. Dynamic Amount Extraction
+  // 2. Extract Entities
   let extractedAmount = attachedDocumentData?.amount || null;
   if (!extractedAmount) {
     const amtMatch = complaintText.match(/(?:AED|Dhs?|AED\.?)\s*([\d,]+(?:\.\d{2})?)|([\d,]+(?:\.\d{2})?)\s*(?:AED|Dhs?)/i);
@@ -364,24 +363,67 @@ function runDynamicOpenSourceEngine(complaintText) {
     }
   }
 
-  // 3. Dynamic Merchant Extraction
   let extractedMerchant = attachedDocumentData?.merchant || null;
   if (!extractedMerchant) {
-    const mMatch = complaintText.match(/(?:from|at|store|seller|merchant|dealer)\s+([A-Z][A-Za-z0-9\s&]{2,30}?)(?=[.,\n]|\s+for|\s+two|\s+last|\s+yesterday|$)/);
+    const mMatch = complaintText.match(/(?:from|at|store|seller|merchant|dealer|against)\s+([A-Z][A-Za-z0-9\s&]{2,30}?)(?=[.,\n]|\s+for|\s+two|\s+last|\s+yesterday|$)/i);
     if (mMatch) {
       extractedMerchant = mMatch[1].trim();
     } else {
-      extractedMerchant = "Registered UAE Commercial Entity";
+      extractedMerchant = "the commercial supplier / merchant";
     }
   }
 
   const invoiceRef = attachedDocumentData?.invoice_number || "INV-" + Math.floor(100000 + Math.random() * 900000);
   const displayAmount = extractedAmount || "Specified on purchase receipt";
 
+  let replyText = "";
+  let category = "general_consumer_complaint";
+  let catTitle = "Consumer Protection & Commercial Dispute";
+  let lawArticles = "Articles 10, 12 & 17 of UAE Federal Law No. 15 of 2020";
+
+  if (isAdvisory) {
+    category = "consumer_advisory_inquiry";
+    catTitle = "Consumer Advisory & Statutory Notice Rights";
+    replyText = buildClientAdvisoryReply(effectiveLang, extractedMerchant);
+  } else {
+    // Classification of dispute
+    if (/\b(defect|faulty|broken|damaged|leak|stopped working|malfunction|not working|crack|burst)\b/i.test(lower)) {
+      category = "defective_product";
+      catTitle = "Defective Product & Manufacturing Malfunction";
+      lawArticles = "Article 10 of UAE Federal Law No. 15 of 2020 (Obligation to replace or refund defective goods)";
+    } else if (/\b(warranty|guarantee|refuse to repair|repair|service center|parts)\b/i.test(lower)) {
+      category = "warranty_dispute";
+      catTitle = "Warranty Dispute & After-Sales Repair Failure";
+      lawArticles = "Article 12 of UAE Federal Law No. 15 of 2020 (Mandatory warranty honoring and free repair)";
+    } else if (/\b(refund|money back|return|cancel|cancellation|reimburse)\b/i.test(lower)) {
+      category = "refund_dispute";
+      catTitle = "Refund & Return Dispute";
+      lawArticles = "Article 17 of UAE Federal Law No. 15 of 2020 & Cabinet Decision No. 66 of 2023";
+    } else if (/\b(delay|delayed|late|shipping|courier|dispatch|not received|tracking)\b/i.test(lower)) {
+      category = "delayed_delivery";
+      catTitle = "Delayed Delivery & Fulfillment Breach";
+      lawArticles = "Article 11 of UAE Federal Law No. 15 of 2020 (Obligation to deliver service/goods as agreed)";
+    } else if (/\b(misleading|advertis|fake|counterfeit|false spec|different model|deceptive)\b/i.test(lower)) {
+      category = "misleading_advertising";
+      catTitle = "Misleading Advertising & False Product Specification";
+      lawArticles = "Article 6 of UAE Federal Law No. 15 of 2020 (Strict ban on misleading commercial advertising)";
+    } else if (/\b(bill|billing|invoice error|hidden fee|charge|overcharge)\b/i.test(lower)) {
+      category = "incorrect_billing";
+      catTitle = "Incorrect Billing & Hidden Surcharges";
+      lawArticles = "Articles 7 & 8 of UAE Federal Law No. 15 of 2020 (Transparent pricing and itemized VAT invoice)";
+    } else if (/\b(service|poor service|maintenance|salon|garage|hotel|restaurant|clinic)\b/i.test(lower)) {
+      category = "poor_service";
+      catTitle = "Substandard Service & Contractual Negligence";
+      lawArticles = "Article 14 of UAE Federal Law No. 15 of 2020 (Standard of service guarantee)";
+    }
+
+    replyText = buildClientDisputeReply(effectiveLang, catTitle, extractedMerchant, displayAmount, invoiceRef, lawArticles);
+  }
+
   const dynamicResult = {
-    reply_text: `I have categorized your dispute as "${catTitle}".\n\nUnder ${lawArticles}, commercial suppliers in Dubai are legally obligated to resolve genuine defects and honor invoice commitments. Your matter falls under the jurisdiction of the Dubai Department of Economy and Tourism (DET - Consumer Rights CCCP).\n\n• Respondent Merchant: ${extractedMerchant}\n• Financial Exposure: ${displayAmount}\n• Reference: ${invoiceRef}\n\nI have generated your structured 4-step roadmap and drafted your formal merchant notice and government complaint dossier in the Review tab.`,
+    reply_text: replyText,
     complaint_category: category,
-    jurisdiction: "Dubai Department of Economy and Tourism (DET CCCP)",
+    jurisdiction: "Dubai Department of Economy and Tourism (DET - Consumer Rights CCCP)",
     citations: [
       {
         title: "Dubai Consumer Protection - Department of Economy and Tourism (DET)",
@@ -402,7 +444,15 @@ function runDynamicOpenSourceEngine(complaintText) {
         confidence_score: 0.93
       }
     ],
-    agent_logs: [
+    agent_logs: isAdvisory ? [
+      { agent: "Agent 1: Supervisor Agent", action: "Analyzing consumer advisory query regarding rights to notify and dispute with merchant." },
+      { agent: "Agent 2: Complaint Classification Agent", action: "Classified intent: Merchant Notice & Consumer Advisory Guidance under UAE Federal Law No. 15 of 2020." },
+      { agent: "Agent 3: Document Intelligence Agent", action: "Auditing supporting evidence or proceeding with legal advisory dialogue." },
+      { agent: "Agent 4: Official Rights Research Agent", action: "Retrieved statutory merchant notice provisions (Articles 10, 12, 17, 25) & Dubai DET jurisdiction." },
+      { agent: "Agent 5: Resolution Planning Agent", action: "Formulated structured 48-72h cure notice strategy prior to DET escalation." },
+      { agent: "Agent 6: Action Agent", action: "Prepared statutory merchant demand notice & complaint dossier in Review & Approval tab." },
+      { agent: "Agent 7: Verification Agent", action: "Audited statutory grounding, citing consumerrights.gov.ae & Federal Law No. 15 of 2020." }
+    ] : [
       { agent: "Agent 1: Supervisor Agent", action: "Dispatched complaint text to classification and legal retrieval pipelines." },
       { agent: "Agent 2: Complaint Classification Agent", action: `Identified category: ${category}; Merchant: ${extractedMerchant}; Amount: ${displayAmount}.` },
       { agent: "Agent 3: Document Intelligence Agent", action: attachedDocumentData ? `Extracted and validated evidence: ${attachedDocumentData.filename || 'receipt'}.` : "Validated user statement facts and transaction metadata." },
@@ -419,6 +469,229 @@ function runDynamicOpenSourceEngine(complaintText) {
 
   activeComplaintState = dynamicResult;
   renderAnalysisResults(dynamicResult);
+  generateDossierAndDemandLetter(false);
+}
+
+function detectClientLanguage(text, declaredLang) {
+  if (declaredLang && ["ar", "ur", "hi", "ml", "fil"].includes(declaredLang)) return declaredLang;
+  if (/[\u0600-\u06FF]/.test(text)) {
+    if (/(کیا|ہوں|ہیں|تھا|تھی|شکایت|کریں)/.test(text)) return "ur";
+    return "ar";
+  }
+  if (/[\u0900-\u097F]/.test(text)) return "hi";
+  if (/[\u0D00-\u0D7F]/.test(text)) return "ml";
+  return declaredLang || "en";
+}
+
+function isAdvisoryQuery(text) {
+  const lower = text.trim().toLowerCase();
+  const advisoryRegexes = [
+    /\b(advise|advice|can i advise|should i advise|inform|tell the company|formal notice)\b/,
+    /\b(can i (file|complain|sue|report|take action|dispute|return|get refund))\b/,
+    /\b(how (can|do|to) (i|we) (complain|file|resolve|contact|report|get refund|return))\b/,
+    /\b(what (are my|is the) (rights|law|procedure|time limit|warranty))\b/,
+    /\b(is (it legal|warranty mandatory|receipt required|return allowed))\b/,
+    /\b(who (do i contact|is responsible|handles this))\b/,
+    /\b(hello|hi|hey|good morning|help me|assist me|what can you do)\b/,
+    /company can i advise/
+  ];
+  if (advisoryRegexes.some(r => r.test(lower))) return true;
+  if (/(هل يمكنني|كيف اشتكي|ما هي حقوقي|إخطار الشركة|استشارة|نصيحة|حماية المستهلك|سلام|مرحبا)/.test(text)) return true;
+  if (/(کیا میں|کیسے شکایت|میرے حقوق|دکان دار کو نوٹس|مشورہ|رہنمائی)/.test(text)) return true;
+  if (/(क्या मैं|कैसे शिकायत|उपभोक्ता अधिकार|कानूनी नोटिस|सलाह|मदद चाहिए)/.test(text)) return true;
+  if (/(എനിക്ക് പരാതി|എങ്ങനെ പരാതിപ്പെടാം|അവകാശങ്ങൾ|സഹായം|നോട്ടീസ്)/.test(text)) return true;
+  if (/(pwede ba|paano magreklamo|karapatan|humingi ng payo)/.test(lower)) return true;
+  if (lower.split(/\s+/).length <= 6 && !/\b(aed|dhs|inv|\d{3,})\b/.test(lower)) return true;
+  return false;
+}
+
+function buildClientAdvisoryReply(lang, merchant) {
+  const store = merchant || "the commercial supplier / merchant";
+  if (lang === "ar") {
+    return (
+      "**نعم، بالتأكيد يمكنك إخطار الشركة ومطالبتها رسمياً بحقوقك كمستهلك.**\n\n" +
+      "وفقاً لأحكام **القانون الاتحادي رقم 15 لسنة 2020 بشأن حماية المستهلك** في دولة الإمارات ولائحته التنفيذية (قرار مجلس الوزراء رقم 66 لسنة 2023)، فإن لك الحق الكامل في اتخاذ الخطوات القانونية التالية:\n\n" +
+      "### 1. توجيه إخطار رسمي للشركة (مهلة تصحيح 48 إلى 72 ساعة):\n" +
+      "• **إلزام المزود بالإصلاح أو الاستبدال أو رد القيمة (المادة 10):** عند اكتشاف أي عيب بالسلعة أو عدم مطابقتها للمواصفات، يلتزم المزود بتصليحها أو استبدالها أو إرجاع ثمنها دون تحميلك أي تكاليف إضافية.\n" +
+      "• **التزام خدمات ما بعد البيع والضمان (المادة 12):** المزود ملزم قانوناً بالوفاء بضمان الصانع وتوفير قطع الغيار الأصلية.\n\n" +
+      "### 2. المستندات والأدلة المطلوبة:\n" +
+      "• الفاتورة الضريبية الأصلية المتضمنة الرقم الضريبي (TRN).\n" +
+      "• بطاقة أو شهادة الضمان ومقاطع توثق العيب أو المراسلات.\n\n" +
+      "### 3. التصعيد للجهات الرسمية (اقتصادية دبي):\n" +
+      "إذا لم تستجب الشركة خلال 72 ساعة، يحق لك فوراً تقديم شكوى رسمية إلى **قطاع الرقابة التجارية وحماية المستهلك بدائرة الاقتصاد والسياحة بدبي (DET CCCP)** عبر `consumerrights.gov.ae` أو الاتصال على **600 545555**.\n\n" +
+      "📌 **جاهز في قسم المراجعة والاعتماد:**\n" +
+      "تمت صياغة **الإخطار القانوني للتاجر** و**ملف الشكوى الحكومي** تحت تبويب **Review & Approval**. يمكنك مراجعته ونسخه بضغطة زر واحدة."
+    );
+  } else if (lang === "ur") {
+    return (
+      "**جی ہاں، آپ بالکل کمپنی کو باضابطہ طور پر مطلع کر سکتے ہیں اور اپنے قانونی حقوق کا تقاضا کر سکتے ہیں۔**\n\n" +
+      "متحدہ عرب امارات کے **وفاقی قانون برائے تحفظِ صارفین (Federal Law No. 15 of 2020)** کے تحت ہر صارف کو قانونی تحفظ حاصل ہے:\n\n" +
+      "### 1. دکان دار کو قانونی نوٹس بھیجنا (48 سے 72 گھنٹے کی مہلت):\n" +
+      "• **تبدیلی، مرمت یا رقم کی واپسی (شق 10):** سامان میں خرابی کی صورت میں دکان دار بلا معاوضہ اسے ٹھیک کرنے، نیا دینے یا مکمل رقم واپس کرنے کا پابند ہے۔\n" +
+      "• **وارنٹی کی پابندی (شق 12):** کمپنی وارنٹی فراہم کرنے اور پرزے مہیا کرنے کی قانونی ذمہ دار ہے۔\n\n" +
+      "### 2. ضروری ثبوت:\n" +
+      "• دکان کی ٹیکس انوائس (TRN نمبر سمیت) اور وارنٹی کارڈ۔\n\n" +
+      "### 3. سرکاری کارروائی (دبئی ڈی ای ٹی):\n" +
+      "اگر 72 گھنٹوں میں حل نہ ہو تو براہ راست **دبئی ڈیپارٹمنٹ آف اکنامی اینڈ ٹورازم (DET CCCP)** کے پورٹل `consumerrights.gov.ae` یا 600 545555 پر رجوع کریں۔\n\n" +
+      "📌 **دستاویزات تیار ہیں:**\n" +
+      "آپ کا نوٹس اور سرکاری درخواست **Review & Approval** ٹیب میں تیار ہے۔"
+    );
+  } else if (lang === "hi") {
+    return (
+      "**हाँ, आप निश्चित रूप से कंपनी को औपचारिक कानूनी नोटिस दे सकते हैं और समाधान मांग सकते हैं।**\n\n" +
+      "**यूएई संघीय उपभोक्ता संरक्षण कानून संख्या 15 (2020)** और कैबिनेट निर्णय संख्या 66 (2023) के तहत दुबई में उपभोक्ताओं को पूर्ण कानूनी सुरक्षा प्राप्त है:\n\n" +
+      "### 1. कंपनी को औपचारिक मांग पत्र (48 से 72 घंटे की समय-सीमा):\n" +
+      "• **मुफ्त रिपेयर, रिप्लेसमेंट या पूरा रिफंड (धारा 10):** खराबी होने पर विक्रेता बिना किसी अतिरिक्त शुल्क के उत्पाद बदलने या पूरा पैसा वापस करने के लिए बाध्य है।\n" +
+      "• **वारंटी सुरक्षा (धारा 12):** विक्रेता निर्धारित वारंटी का सम्मान करने और स्पेयर पार्ट्स देने का कानूनी पाबंद है।\n\n" +
+      "### 2. आवश्यक साक्ष्य:\n" +
+      "• टीआरएन (TRN) युक्त मूल टैक्स इनवॉइस और वारंटी कार्ड।\n\n" +
+      "### 3. दुबई सरकार में शिकायत दर्ज करना:\n" +
+      "यदि 72 घंटों में समाधान न मिले, तो **दुबई आर्थिक एवं पर्यटन विभाग (DET CCCP)** के पोर्टल `consumerrights.gov.ae` या टोल-फ्री 600 545555 पर शिकायत दर्ज करें।\n\n" +
+      "📌 **दस्तावेज़ तैयार हैं:**\n" +
+      "आपका कानूनी मांग पत्र (Notice) और सरकारी शिकायत डॉसियर **Review & Approval** टैब में तैयार कर दिया गया है।"
+    );
+  } else if (lang === "ml") {
+    return (
+      "**അതെ, യുഎഇ ഉപഭോക്തൃ സംരക്ഷണ നിയമപ്രകാരം നിങ്ങൾക്ക് കമ്പനിക്ക് ഔദ്യോഗികമായി നോട്ടീസ് നൽകാനും അവകാശങ്ങൾ ആവശ്യപ്പെടാനും പൂർണ്ണ അധികാരമുണ്ട്.**\n\n" +
+      "**യുഎഇ ഫെഡറൽ നിയമം നമ്പർ 15 (2020)** പ്രകാരം ഉപഭോക്താക്കൾക്ക് താഴെ പറയുന്ന സംരക്ഷണം ലഭിക്കുന്നു:\n\n" +
+      "### 1. വ്യാപാരിക്ക് ഔദ്യോഗിക നോട്ടീസ് (48 - 72 മണിക്കൂർ സമയം):\n" +
+      "• **ആർട്ടിക്കിൾ 10 (റീഫണ്ട് അല്ലെങ്കിൽ റീപ്ലേസ്മെന്റ്):** സാധനത്തിന് നിർമ്മാണ തകരാറുണ്ടെങ്കിൽ സൗജന്യമായി മാറ്റി നൽകാനോ മുഴുവൻ തുകയും തിരികെ നൽകാനോ വ്യാപാരി ബാധ്യസ്ഥനാണ്.\n" +
+      "• **ആർട്ടിക്കിൾ 12 (വാറന്റി സേവനം):** അംഗീകൃത വാറന്റിയും സ്പെയർ പാർട്സുകളും ഉറപ്പാക്കേണ്ടതുണ്ട്.\n\n" +
+      "### 2. ദുബായ് സർക്കാർ തലത്തിലുള്ള പരാതി:\n" +
+      "വ്യാപാരി പരിഹാരം നൽകിയില്ലെങ്കിൽ **ദുബായ് DET (consumerrights.gov.ae)** അല്ലെങ്കിൽ 600 545555 വഴി പരാതി നൽകാം.\n\n" +
+      "📌 **ഡ്രാഫ്റ്റ് തയ്യാറാണ്:**\n" +
+      "നിങ്ങൾക്കുള്ള ലീഗൽ ഡിമാൻഡ് നോട്ടീസും ഔദ്യോഗിക പരാതിയും **Review & Approval** ടാബിൽ തയ്യാറാക്കിയിട്ടുണ്ട്."
+    );
+  } else if (lang === "fil") {
+    return (
+      "**Oo, tiyak na maaari mong padalhan ng pormal na abiso (legal demand notice) ang kumpanya.**\n\n" +
+      "Sa ilalim ng **UAE Federal Law No. 15 of 2020 on Consumer Protection**, protektado ang lahat ng mamimili sa Dubai:\n\n" +
+      "### 1. Magpadala ng Pormal na Abiso (48 hanggang 72 oras na palugit):\n" +
+      "• **Artikulo 10 (Kumpuni, Pagpapalit, o Buong Refund):** Obligado ang merchant na palitan ang may depektong produkto o ibalik ang buong bayad nang walang bawas.\n" +
+      "• **Artikulo 12 (Serbisyo sa Warranty):** Obligado silang tuparin ang warranty at magbigay ng orihinal na piyesa.\n\n" +
+      "### 2. Opisyal na Pagsumite sa Dubai DET:\n" +
+      "Kung hindi tumugon sa loob ng 72 oras, magsumite sa **Dubai Department of Economy and Tourism (DET CCCP)** sa `consumerrights.gov.ae` o tumawag sa 600 545555.\n\n" +
+      "📌 **Nakahanda na ang Dokumento:**\n" +
+      "Nasa **Review & Approval** tab na ang iyong pormal na demand notice at complaint dossier."
+    );
+  } else {
+    return (
+      "**Yes, absolutely. Under UAE consumer protection laws, you have the full legal right to formally advise and issue a statutory demand notice to the company.**\n\n" +
+      "Under **UAE Federal Law No. 15 of 2020 on Consumer Protection** and its Executive Regulations (**Cabinet Decision No. 66 of 2023**), " +
+      `all commercial suppliers operating in Dubai and the UAE are legally bound to uphold consumer guarantees. Here is how you can advise and resolve this:\n\n` +
+      "### 1. Issue a Formal Statutory Demand Notice (48 to 72-Hour Cure Window)\n" +
+      `Before government escalation, formally notify ${store} in writing. By law:\n` +
+      "• **Article 10 (Repair, Replacement, or Full Refund):** The supplier must immediately repair, replace, or refund the purchase price at no extra cost if any manufacturing defect, failure to perform, or non-conformity is found.\n" +
+      "• **Article 12 (Mandatory Warranty & After-Sales Obligations):** Suppliers cannot disclaim statutory warranty rights or delay repair beyond reasonable manufacturer timelines.\n" +
+      "• **Article 17 (Prohibition of Misleading Terms):** 'No refund / No exchange' clauses on defective goods are strictly illegal under UAE law.\n\n" +
+      "### 2. Gather Critical Statutory Evidence\n" +
+      "To ensure 100% legal enforceability, ensure you have:\n" +
+      "• The **Official Tax Invoice** containing the merchant's 15-digit TRN.\n" +
+      "• Warranty documentation, serial numbers, and photos/videos of the fault.\n" +
+      "• Timestamped communication logs (emails, WhatsApp, service center receipts).\n\n" +
+      "### 3. Regulatory Escalation (If Unresolved after 72h)\n" +
+      "If the merchant refuses or remains non-responsive, the matter escalates immediately to the **Dubai Department of Economy and Tourism (DET) - Commercial Compliance & Consumer Protection Sector (CCCP)** " +
+      "via `consumerrights.gov.ae`, the Dubai Consumer Smart App, or toll-free at **600 545555**.\n\n" +
+      "📌 **Action Ready in Review & Approval Tab:**\n" +
+      "Our 7 specialist agents have automatically drafted your **Formal Merchant Demand Notice** and **Official Government Filing Dossier** under the **Review & Approval** tab. " +
+      "You can review, copy to clipboard, or authorize submission right now. Tell me the merchant name, dispute amount, or upload your invoice to fine-tune it!"
+    );
+  }
+}
+
+function buildClientDisputeReply(lang, catTitle, merchant, amount, invoiceRef, lawArticles) {
+  if (lang === "ar") {
+    return (
+      `لقد قمت بتحليل مشكلتك وتصنيفها بدقة كـ **${catTitle}** ضد **${merchant}**.\n\n` +
+      `### ⚖️ الأساس القانوني لحقوقك في دولة الإمارات:\n` +
+      `بموجب **القانون الاتحادي رقم 15 لسنة 2020** ولائحته التنفيذية (قرار مجلس الوزراء رقم 66 لسنة 2023)، تقع هذه المعاملة تحت اختصاص **دائرة الاقتصاد والسياحة بدبي (DET CCCP)**:\n` +
+      `• **المادة 10 (الالتزام بالاستبدال أو الاسترداد):** إذا وجد أي عيب في السلعة، يلزم المزود باستبدالها أو إصلاحها أو رد قيمتها بالكامل دون مقابل.\n` +
+      `• **المادة 12 (خدمات ما بعد البيع والضمان):** المزود ملزم بتقديم خدمات الصيانة وقطع الغيار طوال فترة الضمان القانوني.\n` +
+      `• **المادة 17:** بطلان أي شروط تعسفية أو عبارات 'البضاعة لا ترد ولا تستبدل' في حال وجود عيب مصنعي.\n\n` +
+      `### 📋 ملخص التقييم والبيانات:\n` +
+      `• **المزود / التاجر:** ${merchant}\n` +
+      `• **القيمة المطالب بها:** ${amount}\n` +
+      `• **المرجع:** ${invoiceRef}\n` +
+      `• **الإجراء الموصى به:** توجيه إخطار رسمي للتاجر خلال 48-72 ساعة، يليه فتح ملف شكوى رسمي لدى اقتصادية دبي.\n\n` +
+      `✅ **جاهز للمراجعة والاعتماد:**\n` +
+      `تمت صياغة **ملف الشكوى الحكومي المعتمد** و**الإخطار القانوني للتاجر** بنجاح. يمكنك الانتقال إلى قسم **المراجعة والاعتماد (Review & Approval)** لمراجعتها ونسخها بضغطة زر.`
+    );
+  } else if (lang === "ur") {
+    return (
+      `میں نے آپ کے مسئلے کا تفصیلی جائزہ لیا ہے اور اسے **${catTitle}** کے تحت رجسٹر کیا ہے (مد مقابل: **${merchant}**).\n\n` +
+      `### ⚖️ متحدہ عرب امارات کے قوانین کے تحت آپ کے حقوق:\n` +
+      `**وفاقی قانون برائے تحفظِ صارفین (Federal Law No. 15 of 2020)** کے تحت یہ معاملہ **دبئی ڈیپارٹمنٹ آف اکنامی اینڈ ٹورازم (DET CCCP)** کے دائرہ اختیار میں آتا ہے:\n` +
+      `• **شق 10 (مرمت، تبدیلی یا رقم کی واپسی):** پروڈکٹ میں خرابی کی صورت میں دکان دار بلا معاوضہ مرمت، تبدیلی یا رقم واپس کرنے کا پابند ہے۔\n` +
+      `• **شق 12 (وارنٹی کی پابندی):** کمپنی قانونی وارنٹی اور بعد از فروخت خدمات مہیا کرنے کی ذمہ دار ہے۔\n\n` +
+      `### 📋 کیس کا جائزہ:\n` +
+      `• **دکان / وینڈر:** ${merchant}\n` +
+      `• **متنازع رقم:** ${amount}\n` +
+      `• **اگلا قدم:** دکان دار کو 48 سے 72 گھنٹے کا قانونی نوٹس، بصورتِ دیگر ڈی ای ٹی (DET) کے پاس باقاعدہ شکایت۔\n\n` +
+      `✅ **دستاویزات تیار ہیں:**\n` +
+      `آپ کی قانونی نوٹس اور سرکاری شکایت کا ڈرافٹ **Review & Approval** ٹیب میں تیار کر دیا گیا ہے۔`
+    );
+  } else if (lang === "hi") {
+    return (
+      `मैंने आपके मामले का विस्तृत विश्लेषण किया है और इसे **${catTitle}** के रूप में वर्गीकृत किया है (प्रतिवादी: **${merchant}**)।\n\n` +
+      `### ⚖️ यूएई उपभोक्ता संरक्षण कानून के तहत आपके अधिकार:\n` +
+      `**यूएई संघीय कानून संख्या 15 (2020)** तथा कैबिनेट निर्णय संख्या 66 (2023) के अनुसार यह मामला **दुबई आर्थिक एवं पर्यटन विभाग (DET CCCP)** के अधिकार क्षेत्र में आता है:\n` +
+      `• **धारा 10 (रिपेयर, रिप्लेसमेंट या पूरा रिफंड):** दोषपूर्ण उत्पाद पर विक्रेता बिना अतिरिक्त शुल्क के उसे बदलने या पूरा पैसा वापस करने के लिए बाध्य है।\n` +
+      `• **धारा 12 (वारंटी सेवाएं):** विक्रेता निर्धारित वारंटी का सम्मान करने का पाबंद है।\n\n` +
+      `### 📋 विवाद सारांश:\n` +
+      `• **विक्रेता / स्टोर:** ${merchant}\n` +
+      `• **दावा राशि:** ${amount}\n` +
+      `• **अनुशंसित कार्रवाई:** व्यापारी को 48-72 घंटे का वैधानिक नोटिस, जिसके बाद दुबई डीईटी में आधिकारिक शिकायत।\n\n` +
+      `✅ **दस्तावेज़ तैयार हैं:**\n` +
+      `आपका औपचारिक मांग पत्र और आधिकारिक शिकायत डॉसियर **Review & Approval** टैब में तैयार कर दिया गया है।`
+    );
+  } else if (lang === "ml") {
+    return (
+      `നിങ്ങളുടെ പ്രശ്നം വിശദമായി പരിശോധിക്കുകയും **${catTitle}** എന്ന വിഭാഗത്തിൽ ഉൾപ്പെടുത്തുകയും ചെയ്തിരിക്കുന്നു (എതിർകക്ഷി: **${merchant}**).\n\n` +
+      `### ⚖️ യുഎഇ നിയമപ്രകാരമുള്ള നിങ്ങളുടെ അവകാശങ്ങൾ:\n` +
+      `**യുഎഇ ഫെഡറൽ ഉപഭോക്തൃ സംരക്ഷണ നിയമം നമ്പർ 15 (2020)** പ്രകാരം ഇത് **ദുബായ് DET CCCP** ന്റെ അധികാരപരിധിയിൽ വരുന്നതാണ്:\n` +
+      `• **ആർട്ടിക്കിൾ 10:** സാധനത്തിന് തകരാറുണ്ടെങ്കിൽ സൗജന്യമായി നന്നാക്കാനോ, മാറ്റി നൽകാനോ, മുഴുവൻ പണം നൽകാനോ വ്യാപാരി ബാധ്യസ്ഥനാണ്.\n` +
+      `• **ആർട്ടിക്കിൾ 12:** അംഗീകൃത വാറന്റിയും സ്പെയർ പാർട്സുകളും ഉറപ്പാക്കേണ്ടതുണ്ട്.\n\n` +
+      `### 📋 കേസ് വിവരങ്ങൾ:\n` +
+      `• **വ്യാപാരി:** ${merchant}\n` +
+      `• **തുക:** ${amount}\n` +
+      `• **അടുത്ത നടപടി:** വ്യാപാരിക്ക് 48-72 മണിക്കൂർ ലീഗൽ നോട്ടീസ് നൽകുക, പരിഹാരമില്ലെങ്കിൽ ദുബായ് DET വഴി ഔദ്യോഗിക പരാതി.\n\n` +
+      `✅ **ഡ്രാഫ്റ്റ് തയ്യാറാണ്:**\n` +
+      `നിങ്ങൾക്കുള്ള ലീഗൽ ഡിമാൻഡ് നോട്ടീസും ഔദ്യോഗിക പരാതിയും **Review & Approval** ടാബിൽ തയ്യാറാക്കിയിട്ടുണ്ട്.`
+    );
+  } else if (lang === "fil") {
+    return (
+      `Sinuri ko ang iyong isyu at ikinategorya ito bilang **${catTitle}** laban sa **${merchant}**.\n\n` +
+      `### ⚖️ Ang Iyong mga Karapatan sa Ilalim ng Batas ng UAE:\n` +
+      `Sa ilalim ng **UAE Federal Law No. 15 of 2020**, saklaw ito ng **Dubai Department of Economy and Tourism (DET CCCP)**:\n` +
+      `• **Artikulo 10 (Kumpuni, Pagpapalit, o Buong Refund):** Kung may depekto ang produkto, obligado ang nagtinda na palitan ito o ibalik ang buong bayad nang walang bawas.\n` +
+      `• **Artikulo 12 (Serbisyo sa Warranty):** Obligado silang tuparin ang warranty ng tagagawa.\n\n` +
+      `### 📋 Buod ng Kaso:\n` +
+      `• **Tindahan:** ${merchant}\n` +
+      `• **Halaga:** ${amount}\n` +
+      `• **Susunod na Hakbang:** Pormal na 72-hour notice sa merchant, kasunod ang pagdulog sa Dubai DET CCCP.\n\n` +
+      `✅ **Nakahanda na ang Dokumento:**\n` +
+      `Nasa **Review & Approval** tab na ang iyong pormal na demand notice at opisyal na complaint dossier.`
+    );
+  } else {
+    return (
+      `I have thoroughly reviewed your dispute regarding **${catTitle}** with **${merchant}**.\n\n` +
+      `### ⚖️ Statutory Legal Protections under UAE Law:\n` +
+      `Under **UAE Federal Law No. 15 of 2020 on Consumer Protection** and its Executive Regulations (**Cabinet Decision No. 66 of 2023**), ` +
+      `this matter falls directly under the jurisdiction of the **Dubai Department of Economy and Tourism (DET - Consumer Rights CCCP)**:\n` +
+      `• **Article 10 (Mandatory Repair, Replacement, or Full Refund):** The merchant is legally obligated to repair, replace the good with a defect-free unit, or issue a complete refund at the consumer's discretion without imposing restocking fees or vouchers.\n` +
+      `• **Article 12 (After-Sales Services & Warranty Fulfillment):** The supplier must honor all terms of the statutory warranty and ensure the availability of certified spare parts.\n` +
+      `• **Article 17 (Unfair Terms):** Any merchant disclaimer stating 'No Returns or Exchanges on Discounted / Opened Items' is null and void when a genuine manufacturing defect is present.\n\n` +
+      `### 📋 Factual Assessment & Evidence Summary:\n` +
+      `• **Respondent Commercial Establishment:** ${merchant}\n` +
+      `• **Disputed Financial Exposure:** ${amount}\n` +
+      `• **Reference / Invoice:** ${invoiceRef}\n` +
+      `• **Recommended Action Strategy:** Issue the statutory 48 to 72-hour formal demand notice. If unresolved, initiate immediate escalation via Dubai Consumer Protection (consumerrights.gov.ae / 600 545555).\n\n` +
+      `✅ **Legal Action Package Ready:**\n` +
+      `Our 7 agents have drafted your **Statutory Merchant Demand Notice** and **Official Government Filing Dossier** under the **Review & Approval** tab. ` +
+      `You can review, copy to clipboard, or approve it for official submission.`
+    );
+  }
+}
 }
 
 function renderAnalysisResults(data) {

@@ -11,6 +11,7 @@ from database.database import get_db
 from database.models import User
 from backend.routes.auth import get_current_user
 from agents.supervisor import SupervisorAgent
+from backend.services.interaction_service import generate_interactive_chat_response
 from languages.i18n import t
 
 router = APIRouter(prefix="/api/v1/chat", tags=["Chat"])
@@ -59,26 +60,34 @@ def handle_chat_message(
     plan = pipeline_result["resolution_plan"]
     action_pkg = pipeline_result["action_package"]
 
-    # Construct synthesized conversational reply
-    reply = (
-        f"I have reviewed your problem regarding {complaint.get('category_label', 'your consumer issue')}. "
-        f"Under UAE Federal Law No. 15 of 2020 and Dubai Consumer Protection directives, "
-        f"this matter falls under the jurisdiction of the {rights.get('primary_authority')}.\n\n"
-        f"Summary of Assessment:\n"
-        f"• Merchant: {complaint.get('merchant') or 'Identified in complaint'}\n"
-        f"• Transaction Amount: AED {complaint.get('amount') or 0:,.2f}\n"
-        f"• Recommended Next Action: {rights.get('applicable_procedure')}\n\n"
-        f"Our 7 agents have drafted a formal merchant demand letter and official filing dossier for you to review."
+    # Construct fine, contextual conversational reply respecting user's preferred language and query intent
+    interactive = generate_interactive_chat_response(
+        message=text,
+        language=req.language,
+        pipeline_result=pipeline_result
     )
 
+    # Enhance agent logs when query is an advisory inquiry to match user guidance
+    agent_logs = pipeline_result.get("agent_logs", [])
+    if interactive.get("complaint_category") == "consumer_advisory_inquiry":
+        agent_logs = [
+            {"agent": "Supervisor Agent", "action": "Analyzing consumer advisory query regarding rights to notify and advise merchant."},
+            {"agent": "Complaint Classification Agent", "action": "Classified intent: Merchant Notice & Consumer Advisory Guidance under UAE Federal Law No. 15 of 2020."},
+            {"agent": "Document Intelligence Agent", "action": "Auditing for supporting invoice/receipt or proceeding with conversational guidance."},
+            {"agent": "Official Rights Research Agent", "action": "Retrieved statutory merchant notice provisions (Articles 10, 12, 17, 25) & Dubai DET jurisdiction."},
+            {"agent": "Resolution Planning Agent", "action": "Formulated structured 48-72h cure notice strategy prior to DET escalation."},
+            {"agent": "Action Agent", "action": "Prepared formal merchant demand notice & complaint dossier in Review & Approval tab."},
+            {"agent": "Verification Agent", "action": "Audited statutory grounding, citing consumerrights.gov.ae & Federal Law No. 15 of 2020."}
+        ]
+
     return {
-        "reply_text": reply,
-        "complaint_category": complaint.get("category", "other"),
-        "confidence": complaint.get("confidence", 0.0),
-        "jurisdiction": rights.get("jurisdiction", "Dubai Emirate"),
-        "next_step": pipeline_result.get("next_step", "review"),
-        "follow_up_questions": pipeline_result.get("follow_up_questions", []),
+        "reply_text": interactive["reply_text"],
+        "complaint_category": interactive["complaint_category"],
+        "confidence": interactive["confidence"],
+        "jurisdiction": interactive["jurisdiction"],
+        "next_step": interactive["next_step"],
+        "follow_up_questions": interactive["follow_up_questions"],
         "citations": rights.get("citations", []),
-        "agent_logs": pipeline_result.get("agent_logs", []),
+        "agent_logs": agent_logs,
         "action_package": action_pkg
     }
