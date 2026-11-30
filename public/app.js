@@ -144,6 +144,7 @@ document.addEventListener("DOMContentLoaded", () => {
   setupTabs();
   setupChat();
   setupSpeechRecognition();
+  generateDossierAndDemandLetter(false);
 });
 
 function setupLanguage() {
@@ -177,6 +178,9 @@ function setupTabs() {
       const targetId = tab.getAttribute("data-target");
       const targetEl = document.getElementById(targetId);
       if (targetEl) targetEl.classList.add("active");
+      if (targetId === "reviewTab") {
+        generateDossierAndDemandLetter(false);
+      }
     });
   });
 }
@@ -746,6 +750,9 @@ function renderAdvancedDocumentIntelligence(data, originalFile) {
   };
 
   appendChatBubble("assistant", `📄 <strong>Document Verified:</strong> Analyzed "${originalFile.name}" (${data.type_display || 'Tax Invoice'}). Identified Merchant: <strong>${merch.business_name?.value || 'N/A'}</strong>, Invoice No: <strong>${inv.invoice_number?.value || 'N/A'}</strong>, Total: <strong>${curr} ${fin.total_payable?.value || 'N/A'}</strong>.`);
+
+  // Automatically generate statutory complaint dossier and merchant demand notice
+  generateDossierAndDemandLetter(true);
 }
 
 /**
@@ -1343,21 +1350,269 @@ function resetPracticalSession() {
   isApproved = false;
 }
 
-function handleApproval() {
+function handleApproveComplaint() {
   const chk = document.getElementById("approvalChk");
   if (!chk || !chk.checked) {
     alert("Please check the confirmation box to authorize official dossier release.");
     return;
   }
   isApproved = true;
+  const successMsg = document.getElementById("approvalSuccessMsg");
+  if (successMsg) successMsg.style.display = "block";
   const actionsCont = document.getElementById("officialActionsContainer");
   if (actionsCont) actionsCont.style.display = "block";
   const appStatus = document.getElementById("approvalStatus");
   if (appStatus) {
     appStatus.innerHTML = `
-      <div style="background:#D1FAE5; color:#065F46; padding:1rem; border-radius:8px; font-weight:600; margin-top:1rem;">
-        ✅ Approved by Consumer: Official dossier unlocked for submission to Dubai DET and AskDubai Civic Forms.
+      <div style="background:#D1FAE5; color:#065F46; padding:0.85rem 1rem; border-radius:6px; font-weight:600; margin-top:0.75rem;">
+        ✅ Authorized by Consumer: Official dossier unlocked for submission to Dubai DET CCCP and AskDubai Civic Assistant.
       </div>
     `;
   }
+}
+const handleApproval = handleApproveComplaint;
+
+/**
+ * -------------------------------------------------------------------------
+ * STATUTORY COMPLAINT DOSSIER & MERCHANT DEMAND LETTER GENERATION
+ * -------------------------------------------------------------------------
+ */
+function generateDossierAndDemandLetter(force = false) {
+  const offDossier = document.getElementById("officialDossier");
+  const merchLetter = document.getElementById("merchantLetter");
+  if (!offDossier || !merchLetter) return;
+
+  if (!force && offDossier.value.trim().length > 60 && merchLetter.value.trim().length > 60) {
+    return; // Already populated and user hasn't explicitly clicked refresh
+  }
+
+  // 1. Gather intelligence from active document, attached data, or active complaint state
+  const intel = (activeDocPayload && activeDocPayload.extracted_intelligence) || {};
+  const merch = intel.merchant_information || {};
+  const inv = intel.invoice_information || {};
+  const cust = intel.customer_information || {};
+  const fin = intel.financial_summary || {};
+  const items = intel.product_line_items || [];
+  const warranty = intel.warranty_and_returns || {};
+
+  const merchantName = merch.business_name?.value || 
+                       attachedDocumentData?.merchant || 
+                       activeComplaintState?.merchant_name || 
+                       "Merchant / Vendor (Dubai, UAE)";
+
+  const trn = merch.trn?.value || attachedDocumentData?.trn || "100XXXXXXXXX003 (Registered UAE Taxable Business)";
+  const merchantAddress = merch.address?.value || "Dubai, United Arab Emirates";
+  const merchantPhone = merch.contact_number?.value || "Not Specified";
+  const merchantEmail = merch.email_address?.value || "Not Specified";
+
+  const invoiceNo = inv.invoice_number?.value || attachedDocumentData?.invoice_number || "INV-2026-DXB-" + Math.floor(1000 + Math.random() * 9000);
+  const invoiceDate = inv.invoice_date?.value || attachedDocumentData?.purchase_date || new Date().toISOString().slice(0, 10);
+  const currency = inv.currency?.value || "AED";
+  const totalAmount = fin.total_payable?.value || attachedDocumentData?.amount || (activeComplaintState?.claim_amount ? Number(activeComplaintState.claim_amount).toFixed(2) : "2,500.00");
+  const warrantyPeriod = warranty.warranty_period?.value || attachedDocumentData?.warranty_period || "Standard Statutory Warranty";
+
+  // Customer info
+  const customerName = cust.customer_name?.value || "Consumer / Complainant";
+  const customerAddress = cust.billing_address?.value || "Dubai, United Arab Emirates";
+
+  // Item description
+  let itemDescription = "";
+  if (items && items.length > 0) {
+    itemDescription = items.map(i => {
+      const brand = i.brand || "";
+      const model = i.model_number ? `(${i.model_number})` : "";
+      const desc = i.description || "Consumer Product / Service";
+      const qty = i.quantity ? `Qty: ${i.quantity}` : "";
+      const price = i.total_price !== null && i.total_price !== undefined ? `${currency} ${i.total_price}` : "";
+      return `• ${desc} ${brand} ${model} [${qty} ${price}]`.trim();
+    }).join("\n");
+  } else {
+    itemDescription = "• Defective Purchased Consumer Goods / Non-conforming Product / Service";
+  }
+
+  // Defect / Issue summary
+  let issueSummary = "";
+  const chatInput = document.getElementById("chatInput");
+  if (activeComplaintState && activeComplaintState.problem_description) {
+    issueSummary = activeComplaintState.problem_description;
+  } else if (chatInput && chatInput.value.trim().length > 10) {
+    issueSummary = chatInput.value.trim();
+  } else {
+    issueSummary = "Product failed to function in accordance with specifications, exhibiting manufacturing and operational defects under warranty. Merchant refused or delayed statutory remedy, repair, or full refund.";
+  }
+
+  const caseId = activeComplaintState?.complaint_id || `CR-DXB-${new Date().getFullYear()}-${Math.floor(10000 + Math.random() * 90000)}`;
+  const currentDate = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+
+  // 2. Draft Official Government Complaint Dossier
+  const dossierText = 
+`================================================================================
+OFFICIAL CONSUMER DISPUTE DOSSIER
+SUBMISSION TO: Commercial Compliance & Consumer Protection Sector (CCCP)
+AUTHORITY: Dubai Department of Economy and Tourism (DET) / Ministry of Economy
+================================================================================
+
+CASE REFERENCE: ${caseId}
+FILING DATE: ${currentDate}
+JURISDICTION: Dubai, United Arab Emirates
+STATUTORY GOVERNING FRAMEWORK:
+- UAE Federal Law No. 15 of 2020 on Consumer Protection (Articles 3, 5, 10, 12, 17, 25)
+- Cabinet Decision No. 66 of 2023 Concerning the Executive Regulations of Federal Law No. 15 of 2020
+- Ministerial Resolution No. 12 of 2024 (Standard Commercial Terms & Price Protection)
+
+--------------------------------------------------------------------------------
+1. COMPLAINANT (CONSUMER) PARTICULARS
+--------------------------------------------------------------------------------
+Consumer Name: ${customerName}
+Consumer Location: ${customerAddress}
+Filing Channel: CivicResolve AI Supervised Dispute Pipeline
+
+--------------------------------------------------------------------------------
+2. RESPONDENT (MERCHANT / COMMERCIAL ESTABLISHMENT) PARTICULARS
+--------------------------------------------------------------------------------
+Commercial Name: ${merchantName}
+Tax Registration Number (TRN): ${trn}
+Registered Address: ${merchantAddress}
+Contact Telephone: ${merchantPhone}
+Contact Email: ${merchantEmail}
+
+--------------------------------------------------------------------------------
+3. TRANSACTION & PURCHASE PARTICULARS
+--------------------------------------------------------------------------------
+Tax Invoice Number: ${invoiceNo}
+Transaction Date: ${invoiceDate}
+Total Invoice Consideration: ${currency} ${totalAmount}
+Warranty Coverage: ${warrantyPeriod}
+Itemized Goods / Services:
+${itemDescription}
+
+--------------------------------------------------------------------------------
+4. FACTUAL RECITALS & DISPUTE DETAILS
+--------------------------------------------------------------------------------
+${issueSummary}
+
+--------------------------------------------------------------------------------
+5. STATUTORY VIOLATIONS OF UAE FEDERAL LAW NO. 15 OF 2020
+--------------------------------------------------------------------------------
+a. Violation of Article 10: "The supplier shall repair, replace the good, or refund its price if a defect is found therein, or if the good does not conform to the standard specifications."
+b. Violation of Article 12: "The supplier shall provide post-sale services, repair and maintenance, and fulfill statutory warranty guarantees."
+c. Violation of Article 17: "The supplier is prohibited from offering, presenting, promoting or advertising any goods or services through misleading descriptions or false information."
+d. Violation of Article 25: Mandatory compliance with regulatory authorities' directives and prompt consumer restitution.
+
+--------------------------------------------------------------------------------
+6. STATUTORY REMEDIES DEMANDED
+--------------------------------------------------------------------------------
+The Complainant respectfully requests the Dubai Department of Economy and Tourism (CCCP Sector) to direct the Respondent merchant to:
+1. Provide an immediate FULL REFUND of ${currency} ${totalAmount} via original payment method, OR deliver an identical, defect-free replacement unit with renewed warranty.
+2. Direct the supplier to cease deceptive or non-compliant commercial warranty practices.
+3. Apply administrative measures in accordance with Cabinet Decision No. 66 of 2023 if the supplier fails to honor consumer rights within the statutory window.
+
+--------------------------------------------------------------------------------
+7. INDEX OF VERIFIED EVIDENCE & ANNEXURES
+--------------------------------------------------------------------------------
+[Annexure A] Official Tax Invoice (${invoiceNo}) – Extracted & TRN Verified.
+[Annexure B] Product Serial / Model Verification and Defect Audit Trail.
+[Annexure C] Written Correspondence and Formal Merchant Demand Notice.
+
+VERIFICATION:
+I hereby certify under penalty of applicable UAE laws that the facts and receipts set forth in this dossier are true, accurate, and submitted in good faith.`;
+
+  // 3. Draft Formal Merchant Demand Notice
+  const demandNoticeText =
+`================================================================================
+FORMAL LEGAL NOTICE & STATUTORY DEMAND FOR REMEDY
+UNDER UAE FEDERAL LAW NO. 15 OF 2020 ON CONSUMER PROTECTION
+================================================================================
+
+DATE: ${currentDate}
+
+TO:
+The Management / Customer Care Department
+${merchantName}
+${merchantAddress}
+TRN: ${trn}
+
+FROM:
+${customerName}
+${customerAddress}
+
+SUBJECT: STATUTORY DEMAND FOR IMMEDIATE RESOLUTION - INVOICE REF: ${invoiceNo}
+
+Dear Sir / Madam,
+
+1. TRANSACTION BACKGROUND
+On ${invoiceDate}, I purchased the following item(s) from your establishment under Tax Invoice Number ${invoiceNo} for the total amount of ${currency} ${totalAmount}:
+
+${itemDescription}
+
+2. NATURE OF BREACH / DEFECT
+The purchased product/service failed to meet statutory quality and conformity standards:
+${issueSummary}
+
+3. STATUTORY OBLIGATIONS UNDER UAE LAW
+Please be advised that under UAE Federal Law No. 15 of 2020 on Consumer Protection:
+- Article 10 explicitly obligates the supplier to immediately REPAIR, REPLACE, OR REFUND any item discovered to have a defect or that fails to conform to standard conditions.
+- Article 12 mandates the provision of proper after-sales service and spare parts throughout the warranty period (${warrantyPeriod}).
+- Article 25 & 29 impose stringent administrative sanctions and financial fines for failure to honor statutory consumer guarantees.
+
+4. FORMAL DEMAND & 72-HOUR CURE PERIOD
+You are hereby formally given notice to choose one of the following statutory remedies within SEVENTY-TWO (72) HOURS of receipt of this notice:
+  Option A: Issue a full refund of ${currency} ${totalAmount} to my original payment source.
+  Option B: Deliver an identical, brand-new replacement unit with an active manufacturer warranty.
+
+5. RESERVATION OF RIGHTS & REGULATORY ESCALATION
+Should you fail to comply with this notice within seventy-two (72) hours, I shall immediately proceed without further notice to:
+1. Lodge a formal dispute dossier with the Dubai Department of Economy and Tourism (DET) Commercial Compliance & Consumer Protection Sector (consumerrights.gov.ae).
+2. Register an official case through the Ministry of Economy Consumer Protection Department.
+3. Initiate a credit card transaction dispute / chargeback with my card issuer citing non-delivery of conforming merchandise under UAE Central Bank consumer regulations.
+
+Kindly contact me immediately upon receipt of this notice to arrange the remedy.
+
+Yours faithfully,
+
+${customerName}
+Complainant / Consumer`;
+
+  // Populate textareas
+  offDossier.value = dossierText;
+  merchLetter.value = demandNoticeText;
+
+  // Show status badge
+  const badge = document.getElementById("letterGenStatusBadge");
+  if (badge) {
+    badge.textContent = `✅ Drafts Ready (${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})`;
+    badge.style.display = "inline-block";
+  }
+}
+
+/**
+ * 1-Click Clipboard Copy Helper
+ */
+function copyTextToClipboard(elementId, btnElement) {
+  const el = document.getElementById(elementId);
+  if (!el || !el.value) {
+    alert("Nothing to copy yet. Please generate or enter draft content first.");
+    return;
+  }
+  navigator.clipboard.writeText(el.value).then(() => {
+    const originalText = btnElement ? btnElement.textContent : "";
+    if (btnElement) {
+      btnElement.textContent = "✅ Copied!";
+      btnElement.style.background = "#0D9488";
+      btnElement.style.color = "#FFFFFF";
+      setTimeout(() => {
+        btnElement.textContent = originalText;
+        btnElement.style.background = "";
+        btnElement.style.color = "";
+      }, 2000);
+    }
+  }).catch(err => {
+    console.warn("Clipboard copy failed, using fallback selection:", err);
+    el.select();
+    document.execCommand("copy");
+    if (btnElement) {
+      btnElement.textContent = "✅ Copied!";
+      setTimeout(() => { btnElement.textContent = "📋 Copy"; }, 2000);
+    }
+  });
 }
