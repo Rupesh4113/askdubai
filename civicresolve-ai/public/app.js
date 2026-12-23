@@ -23,18 +23,7 @@ const I18N = {
     approval_success: "Dossier officially approved! You can now file with Dubai Consumer Protection or AskDubai Civic Form.",
     btn_gov_link: "Open Dubai Consumer Rights Portal (DET)",
     btn_n8n_link: "Submit via AskDubai Civic Assistant (n8n)",
-    btn_n8n_update: "Check / Update Case (n8n)",
-    review_title: "✍️ Review your complaint",
-    review_desc: "Check the analysis and edit the draft. Nothing is sent to anyone without your approval.",
-    edit_complaint: "🏛️ Complaint text (you can edit)",
-    edit_merchant_msg: "✉️ Message to the seller (you can edit)",
-    decision_label: "🛡️ Your decision",
-    opt_approve: "I approve this complaint. I will submit it myself through the official channel.",
-    opt_draft: "Do not approve. Save as draft only.",
-    submit_title: "🚀 Submit through the official channel",
-    submit_desc: "Follow the official route below. When the authority gives you a reference number, enter it here.",
-    notice: "CivicResolve AI has NOT submitted anything to any authority or merchant. Only you can submit through the official channel. This is guidance, not legal advice, and outcomes are not guaranteed.",
-    draft_title: "Draft saved - no action taken"
+    btn_n8n_update: "Check / Update Case (n8n)"
   },
   ar: {
     app_title: "سيفيك ريزولف (CivicResolve AI)",
@@ -55,18 +44,7 @@ const I18N = {
     approval_success: "تم اعتماد الشكوى رسمياً! يمكنك الآن إرسالها لاقتصادية دبي أو مساعد اسأل دبي.",
     btn_gov_link: "فتح بوابة حماية المستهلك - اقتصادية دبي",
     btn_n8n_link: "التقديم عبر مساعد اسأل دبي (AskDubai)",
-    btn_n8n_update: "متابعة أو تحديث الشكوى",
-    review_title: "✍️ راجع شكواك",
-    review_desc: "تحقق من التحليل وعدّل المسودة. لن يتم إرسال أي شيء دون موافقتك.",
-    edit_complaint: "🏛️ نص الشكوى (يمكنك التعديل)",
-    edit_merchant_msg: "✉️ رسالة إلى البائع (يمكنك التعديل)",
-    decision_label: "🛡️ قرارك",
-    opt_approve: "أوافق على هذه الشكوى. سأقدمها بنفسي عبر القناة الرسمية.",
-    opt_draft: "لا أوافق. احفظها كمسودة فقط.",
-    submit_title: "🚀 التقديم عبر القناة الرسمية",
-    submit_desc: "اتبع المسار الرسمي أدناه. عندما تمنحك الجهة رقمًا مرجعيًا، أدخله هنا.",
-    notice: "لم يقدّم CivicResolve AI أي شيء إلى أي جهة أو تاجر. أنت وحدك من يمكنه التقديم عبر القناة الرسمية. هذه إرشادات وليست استشارة قانونية، ولا توجد نتائج مضمونة.",
-    draft_title: "تم حفظ المسودة - لم يتم اتخاذ أي إجراء"
+    btn_n8n_update: "متابعة أو تحديث الشكوى"
   },
   ur: {
     app_title: "سیوک ریزولو اے آئی (CivicResolve AI)",
@@ -87,18 +65,7 @@ const I18N = {
     approval_success: "شکایت منظور ہو گئی! اب آپ اسے سرکاری چینل پر جمع کرا سکتے ہیں۔",
     btn_gov_link: "دبئی کنزیومر رائٹس پورٹل کھولیں",
     btn_n8n_link: "اسک دبئی اسسٹنٹ کے ذریعے جمع کریں",
-    btn_n8n_update: "کیس کی تفصیل دیکھیں",
-    review_title: "✍️ اپنی شکایت کا جائزہ لیں",
-    review_desc: "تجزیہ چیک کریں اور مسودے میں ترمیم کریں۔ آپ کی منظوری کے بغیر کچھ بھی نہیں بھیجا جائے گا۔",
-    edit_complaint: "🏛️ شکایت کا متن (آپ ترمیم کر سکتے ہیں)",
-    edit_merchant_msg: "✉️ فروخت کنندہ کے لیے پیغام (آپ ترمیم کر سکتے ہیں)",
-    decision_label: "🛡️ آپ کا فیصلہ",
-    opt_approve: "میں اس شکایت کی منظوری دیتا/دیتی ہوں۔ میں اسے خود سرکاری چینل کے ذریعے جمع کراؤں گا/گی۔",
-    opt_draft: "منظوری نہ دیں۔ صرف مسودے کے طور پر محفوظ کریں۔",
-    submit_title: "🚀 سرکاری چینل کے ذریعے جمع کرائیں",
-    submit_desc: "نیچے دیے گئے سرکاری طریقے پر عمل کریں۔ جب ادارہ آپ کو ریفرنس نمبر دے تو اسے یہاں درج کریں۔",
-    notice: "CivicResolve AI نے کسی ادارے یا تاجر کو کچھ بھی جمع نہیں کرایا۔ صرف آپ ہی سرکاری چینل کے ذریعے جمع کرا سکتے ہیں۔ یہ رہنمائی ہے، قانونی مشورہ نہیں، اور نتائج کی ضمانت نہیں ہے۔",
-    draft_title: "مسودہ محفوظ ہو گیا - کوئی کارروائی نہیں کی گئی"
+    btn_n8n_update: "کیس کی تفصیل دیکھیں"
   },
   hi: {
     app_title: "सिविकरिज़ॉल्व एआई (CivicResolve AI)",
@@ -119,18 +86,7 @@ const I18N = {
     approval_success: "सफलतापूर्वक स्वीकृत! अब आप आधिकारिक पोर्टल पर जमा कर सकते हैं।",
     btn_gov_link: "दुबई उपभोक्ता अधिकार पोर्टल खोलें",
     btn_n8n_link: "आस्कदुबई (AskDubai) के माध्यम से जमा करें",
-    btn_n8n_update: "केस स्थिति जांचें",
-    review_title: "✍️ अपनी शिकायत की समीक्षा करें",
-    review_desc: "विश्लेषण जांचें और ड्राफ्ट संपादित करें। आपकी स्वीकृति के बिना कुछ भी नहीं भेजा जाएगा।",
-    edit_complaint: "🏛️ शिकायत का पाठ (आप संपादित कर सकते हैं)",
-    edit_merchant_msg: "✉️ विक्रेता को संदेश (आप संपादित कर सकते हैं)",
-    decision_label: "🛡️ आपका निर्णय",
-    opt_approve: "मैं इस शिकायत को स्वीकृत करता/करती हूँ। मैं इसे स्वयं आधिकारिक माध्यम से जमा करूँगा/करूँगी।",
-    opt_draft: "स्वीकृत न करें। केवल ड्राफ्ट के रूप में सहेजें।",
-    submit_title: "🚀 आधिकारिक माध्यम से जमा करें",
-    submit_desc: "नीचे दिए गए आधिकारिक मार्ग का पालन करें। जब प्राधिकरण आपको संदर्भ संख्या दे, तो उसे यहाँ दर्ज करें।",
-    notice: "CivicResolve AI ने किसी भी प्राधिकरण या व्यापारी को कुछ भी जमा नहीं किया है। केवल आप ही आधिकारिक माध्यम से जमा कर सकते हैं। यह मार्गदर्शन है, कानूनी सलाह नहीं, और परिणाम की गारंटी नहीं है।",
-    draft_title: "ड्राफ्ट सहेजा गया - कोई कार्रवाई नहीं की गई"
+    btn_n8n_update: "केस स्थिति जांचें"
   },
   ml: {
     app_title: "സിവിക് റിസോൾവ് എഐ (CivicResolve AI)",
@@ -151,18 +107,7 @@ const I18N = {
     approval_success: "പരാതി ഔദ്യോഗികമായി അംഗീകരിച്ചു!",
     btn_gov_link: "ദുബായ് കൺസ്യൂമർ പോർട്ടൽ",
     btn_n8n_link: "ആസ്ക് ദുബായ് വഴി സമർപ്പിക്കുക",
-    btn_n8n_update: "സ്റ്റാറ്റസ് പരിശോധിക്കുക",
-    review_title: "✍️ നിങ്ങളുടെ പരാതി പരിശോധിക്കുക",
-    review_desc: "വിശകലനം പരിശോധിച്ച് ഡ്രാഫ്റ്റ് തിരുത്തുക. നിങ്ങളുടെ അനുമതിയില്ലാതെ ഒന്നും അയയ്ക്കില്ല.",
-    edit_complaint: "🏛️ പരാതിയുടെ ഉള്ളടക്കം (തിരുത്താം)",
-    edit_merchant_msg: "✉️ വിൽപ്പനക്കാരനുള്ള സന്ദേശം (തിരുത്താം)",
-    decision_label: "🛡️ നിങ്ങളുടെ തീരുമാനം",
-    opt_approve: "ഞാൻ ഈ പരാതി അംഗീകരിക്കുന്നു. ഔദ്യോഗിക മാർഗത്തിലൂടെ ഞാൻ തന്നെ ഇത് സമർപ്പിക്കും.",
-    opt_draft: "അംഗീകരിക്കരുത്. ഡ്രാഫ്റ്റായി മാത്രം സൂക്ഷിക്കുക.",
-    submit_title: "🚀 ഔദ്യോഗിക മാർഗത്തിലൂടെ സമർപ്പിക്കുക",
-    submit_desc: "താഴെയുള്ള ഔദ്യോഗിക മാർഗം പിന്തുടരുക. അധികാരികൾ റഫറൻസ് നമ്പർ നൽകുമ്പോൾ അത് ഇവിടെ നൽകുക.",
-    notice: "CivicResolve AI ഒരു അധികാരിക്കോ വ്യാപാരിക്കോ ഒന്നും സമർപ്പിച്ചിട്ടില്ല. ഔദ്യോഗിക മാർഗത്തിലൂടെ നിങ്ങൾക്ക് മാത്രമേ സമർപ്പിക്കാൻ കഴിയൂ. ഇത് മാർഗ്ഗനിർദ്ദേശം മാത്രമാണ്, നിയമോപദേശമല്ല; ഫലം ഉറപ്പില്ല.",
-    draft_title: "ഡ്രാഫ്റ്റ് സേവ് ചെയ്തു - ഒരു നടപടിയും എടുത്തിട്ടില്ല"
+    btn_n8n_update: "സ്റ്റാറ്റസ് പരിശോധിക്കുക"
   },
   fil: {
     app_title: "CivicResolve AI",
@@ -183,18 +128,7 @@ const I18N = {
     approval_success: "Naaprubahan na! Handa na itong isumite sa opisyal na portal.",
     btn_gov_link: "Buksan ang Dubai Consumer Portal",
     btn_n8n_link: "Isumite sa AskDubai Form",
-    btn_n8n_update: "Suriin ang Status ng Kaso",
-    review_title: "✍️ Suriin ang iyong reklamo",
-    review_desc: "Tingnan ang pagsusuri at i-edit ang draft. Walang ipapadala kahit kanino nang walang pahintulot mo.",
-    edit_complaint: "🏛️ Teksto ng reklamo (maaari mong i-edit)",
-    edit_merchant_msg: "✉️ Mensahe sa nagbebenta (maaari mong i-edit)",
-    decision_label: "🛡️ Ang iyong desisyon",
-    opt_approve: "Inaaprubahan ko ang reklamong ito. Ako mismo ang magsusumite nito sa opisyal na channel.",
-    opt_draft: "Huwag aprubahan. I-save bilang draft lamang.",
-    submit_title: "🚀 Isumite sa opisyal na channel",
-    submit_desc: "Sundin ang opisyal na paraan sa ibaba. Kapag binigyan ka ng awtoridad ng reference number, ilagay ito rito.",
-    notice: "WALANG isinumite ang CivicResolve AI sa anumang awtoridad o merchant. Ikaw lamang ang makakapagsumite sa opisyal na channel. Ito ay gabay, hindi legal na payo, at walang garantiya sa resulta.",
-    draft_title: "Na-save ang draft - walang aksyong ginawa"
+    btn_n8n_update: "Suriin ang Status ng Kaso"
   }
 };
 
@@ -381,33 +315,7 @@ const COORDINATING_MESSAGES = {
   fil: "⏳ Nakikipag-ugnayan ang 7 Specialist Agents: Pagsusuri sa ilalim ng UAE Federal Law No. 15 of 2020 at Dubai DET guidelines..."
 };
 
-function getIntakePayload() {
-  const emailEl = document.getElementById("intakeEmail");
-  const emirateEl = document.getElementById("intakeEmirate");
-  const resEl = document.getElementById("intakeResolution");
-  const merchEl = document.getElementById("intakeMerchant");
-  const dateEl = document.getElementById("intakeDate");
-  const amtEl = document.getElementById("intakeAmount");
-  const consentEl = document.getElementById("intakeConsent");
-
-  return {
-    email: emailEl ? emailEl.value.trim() : "",
-    emirate: emirateEl ? emirateEl.value : "Dubai",
-    resolution: resEl ? resEl.value : "",
-    merchant: merchEl ? merchEl.value.trim() : "",
-    purchase_date: dateEl ? dateEl.value : "",
-    amount: amtEl && amtEl.value ? Number(amtEl.value) : null,
-    consent: consentEl ? consentEl.checked : true
-  };
-}
-
 async function runAnalysis(complaintText) {
-  const intake = getIntakePayload();
-  if (!intake.consent) {
-    alert("Please agree to the AI processing consent checkbox in Case Intake Details before continuing.");
-    return;
-  }
-
   const coordMsg = COORDINATING_MESSAGES[currentLang] || COORDINATING_MESSAGES.en;
   appendChatBubble("assistant", coordMsg);
 
@@ -420,16 +328,7 @@ async function runAnalysis(complaintText) {
     const response = await fetch("/api/v1/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        message: fullPrompt,
-        language: currentLang,
-        emirate: intake.emirate,
-        merchant: intake.merchant || attachedDocumentData?.merchant || null,
-        purchase_date: intake.purchase_date || attachedDocumentData?.purchase_date || null,
-        amount: intake.amount ?? (attachedDocumentData?.amount ? Number(String(attachedDocumentData.amount).replace(/[^0-9.]/g, "")) : null),
-        resolution: intake.resolution || null,
-        email: intake.email || null
-      })
+      body: JSON.stringify({ message: fullPrompt, language: currentLang })
     });
 
     if (response.ok) {
@@ -824,26 +723,6 @@ function renderAnalysisResults(data) {
     const merchLetter = document.getElementById("merchantLetter");
     if (offDossier) offDossier.value = data.action_package.official_complaint_draft;
     if (merchLetter) merchLetter.value = data.action_package.merchant_notice;
-  }
-
-  // Populate Review Summary Card
-  const summaryTable = document.getElementById("reviewSummaryTable");
-  if (summaryTable) {
-    const lims = (data.limitations || []).length
-      ? `<div><strong>Limitations:</strong> ${data.limitations.join(" • ")}</div>`
-      : "";
-    summaryTable.innerHTML = `
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.5rem;">
-        <div><strong>Case Ref:</strong> <code>${data.case_ref || "CR-LOCAL"}</code></div>
-        <div><strong>Category:</strong> ${data.complaint_category || "-"}</div>
-        <div><strong>Jurisdiction:</strong> ${data.jurisdiction || "-"}</div>
-        <div><strong>Responsible Authority:</strong> ${data.responsible_authority || "-"}</div>
-        <div><strong>Law Applies:</strong> ${data.law_applies || "yes"}</div>
-        <div><strong>Verification:</strong> ${data.verification_status || "passed"}</div>
-      </div>
-      ${data.verification_notes ? `<div style="margin-top:0.4rem; color:#475569;"><strong>Audit Notes:</strong> ${data.verification_notes}</div>` : ""}
-      ${lims}
-    `;
   }
 }
 
@@ -1754,119 +1633,26 @@ function resetPracticalSession() {
 }
 
 function handleApproveComplaint() {
-  const dict = I18N[currentLang] || I18N.en;
-  const decApprove = document.getElementById("decApprove");
-  const isApproveChoice = !decApprove || decApprove.checked;
-
-  const successMsg = document.getElementById("approvalSuccessMsg");
-  const actionsCont = document.getElementById("officialActionsContainer");
-  const appStatus = document.getElementById("approvalStatus");
-
-  if (!isApproveChoice) {
-    isApproved = false;
-    if (successMsg) successMsg.style.display = "none";
-    if (actionsCont) actionsCont.style.display = "none";
-    if (appStatus) {
-      appStatus.innerHTML = `
-        <div style="background:#FEF3C7; color:#92400E; padding:0.85rem 1rem; border-radius:6px; font-weight:600; margin-top:0.75rem;">
-          📝 ${dict.draft_title || "Draft saved - no action taken"} (${activeComplaintState?.case_ref || "CR-DRAFT"})
-        </div>
-      `;
-    }
-    return;
-  }
-
   const chk = document.getElementById("approvalChk");
   if (!chk || !chk.checked) {
     alert("Please check the confirmation box to authorize official dossier release.");
     return;
   }
   isApproved = true;
+  const successMsg = document.getElementById("approvalSuccessMsg");
   if (successMsg) successMsg.style.display = "block";
+  const actionsCont = document.getElementById("officialActionsContainer");
   if (actionsCont) actionsCont.style.display = "block";
+  const appStatus = document.getElementById("approvalStatus");
   if (appStatus) {
     appStatus.innerHTML = `
       <div style="background:#D1FAE5; color:#065F46; padding:0.85rem 1rem; border-radius:6px; font-weight:600; margin-top:0.75rem;">
-        ✅ ${dict.approval_success || "Authorized by Consumer: Official dossier unlocked for submission."}
+        ✅ Authorized by Consumer: Official dossier unlocked for submission to Dubai DET CCCP and AskDubai Civic Assistant.
       </div>
     `;
   }
 }
 const handleApproval = handleApproveComplaint;
-
-function saveOfficialReference() {
-  const refInput = document.getElementById("officialRefInput");
-  const banner = document.getElementById("referenceSavedBanner");
-  const refVal = refInput ? refInput.value.trim() : "";
-  const followUpDate = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
-  const caseRef = activeComplaintState?.case_ref || `CR-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-LOCAL`;
-  const status = refVal ? "submitted_by_user" : "approved_pending_user_submission";
-
-  if (banner) {
-    banner.innerHTML = `
-      <div style="background:#ECFDF5; border:1px solid #A7F3D0; padding:0.85rem 1rem; border-radius:6px; font-size:0.88rem; color:#065F46;">
-        <strong>✅ Case Updated (${caseRef})</strong><br>
-        Status: <code>${status}</code> | Official Ref: <strong>${refVal || "Pending submission"}</strong> | Follow-up Date: <strong>${followUpDate}</strong><br>
-        <small>Note: Reference numbers are self-reported and not verified with the authority.</small>
-      </div>
-    `;
-  }
-
-  const casesList = document.getElementById("casesList");
-  if (casesList) {
-    const item = document.createElement("div");
-    item.style.cssText = "padding: 1rem; background: #F8FAFC; border-radius: 6px; margin-bottom: 0.5rem; border-left: 4px solid #0F9D9A;";
-    item.innerHTML = `
-      <strong>${caseRef}</strong> • ${activeComplaintState?.complaint_category || "Consumer Dispute"} • Official Ref: ${refVal || "-"}
-      <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;">Status: ${status} | Follow-up: ${followUpDate}</div>
-    `;
-    casesList.prepend(item);
-  }
-}
-
-async function handleCaseLookup() {
-  const ref = (document.getElementById("lookupCaseRef")?.value || "").trim();
-  const email = (document.getElementById("lookupEmail")?.value || "").trim();
-  const offRef = (document.getElementById("lookupOfficialRef")?.value || "").trim();
-  const note = (document.getElementById("lookupNote")?.value || "").trim();
-  const out = document.getElementById("caseLookupResult");
-  if (!out) return;
-
-  if (!ref || !email) {
-    out.innerHTML = `<div style="padding:0.75rem; background:#FEF2F2; color:#991B1B; border-radius:6px;">Please enter both your Case Reference and Email.</div>`;
-    return;
-  }
-
-  out.innerHTML = `<div style="padding:0.75rem; color:var(--text-muted);">Searching case record...</div>`;
-  try {
-    const res = await fetch("/api/v1/complaints/lookup", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ case_ref: ref, email: email, reference: offRef || null, note: note || null })
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      out.innerHTML = `<div style="padding:0.85rem; background:#FEF2F2; color:#991B1B; border-radius:6px;">${data.detail || "No case matches that reference and email."}</div>`;
-      return;
-    }
-
-    const eventsHtml = (data.events || []).map(e => `<li><strong>${(e.created_at || "").slice(0, 16).replace("T", " ")}</strong> — ${e.event_type}: ${e.description}</li>`).join("");
-    out.innerHTML = `
-      <div style="background:#F8FAFC; border:1px solid #D7DEE8; border-radius:8px; padding:1rem;">
-        <h4 style="margin-bottom:0.5rem;">Case ${data.case_ref}</h4>
-        <div style="font-size:0.86rem; line-height:1.6;">
-          <strong>Category:</strong> ${data.category} | <strong>Merchant:</strong> ${data.merchant || "-"} | <strong>Status:</strong> <code>${data.status}</code><br>
-          <strong>Official Reference:</strong> ${data.submission_reference || "-"} | <strong>Follow-up Date:</strong> ${data.follow_up_date || "-"}
-        </div>
-        <h5 style="margin:0.75rem 0 0.35rem;">Case History</h5>
-        <ol style="font-size:0.84rem; padding-left:1.25rem; margin-bottom:0.75rem;">${eventsHtml || "<li>Case opened</li>"}</ol>
-        <div style="background:#FFF4E5; border-inline-start:4px solid #E08E0B; padding:0.5rem 0.75rem; font-size:0.8rem;">${data.disclaimer}</div>
-      </div>
-    `;
-  } catch (err) {
-    out.innerHTML = `<div style="padding:0.85rem; background:#FEF2F2; color:#991B1B; border-radius:6px;">Unable to reach case lookup service.</div>`;
-  }
-}
 
 /**
  * -------------------------------------------------------------------------

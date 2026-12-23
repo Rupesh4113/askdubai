@@ -51,70 +51,9 @@
       <div class="grid-2">
         <div class="card">
           <h3>💬 Interactive Problem Resolution</h3>
-          <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.75rem;" data-i18n="chat_intro">
+          <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;" data-i18n="chat_intro">
             Welcome to CivicResolve AI. Describe your consumer issue below or attach an invoice/receipt to run the 7-agent resolution pipeline.
           </p>
-
-          <!-- Privacy & How It Works Notice (per n8n workflow spec) -->
-          <div style="background: #F0FDF4; border-inline-start: 4px solid #0F9D9A; padding: 0.65rem 0.85rem; border-radius: 6px; font-size: 0.82rem; color: #1E293B; margin-bottom: 0.85rem;">
-            <div><strong>Privacy &amp; Guidance:</strong> Never enter passwords, OTPs, or card numbers. CivicResolve AI never submits anything for you — this is guidance, not legal advice.</div>
-            <div dir="rtl" style="margin-top: 0.25rem; color: #0F766E;">مساعد ذكي لحل مشكلات المستهلكين في دبي والإمارات. لا يتم تقديم أي شكوى دون موافقتك.</div>
-          </div>
-
-          <!-- Optional Structured Case Intake Details -->
-          <details style="margin-bottom: 0.85rem; background: #F8FAFC; border: 1px solid var(--border-color); border-radius: 8px; padding: 0.6rem 0.85rem;">
-            <summary style="cursor: pointer; font-weight: 600; font-size: 0.88rem; color: var(--primary-navy);">📝 Case Intake Details (Email, Emirate, Resolution, Merchant)</summary>
-            <div class="grid-2" style="margin-top: 0.75rem; gap: 0.65rem;">
-              <div>
-                <label style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.2rem;">Email (to find your case later)</label>
-                <input type="email" id="intakeEmail" placeholder="name@example.com" style="width: 100%; padding: 0.45rem; border: 1px solid var(--border-color); border-radius: 6px; font-size: 0.85rem;">
-              </div>
-              <div>
-                <label style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.2rem;">Where did you buy it?</label>
-                <select id="intakeEmirate" style="width: 100%; padding: 0.45rem; border: 1px solid var(--border-color); border-radius: 6px; font-size: 0.85rem;">
-                  <option value="Dubai">Dubai</option>
-                  <option value="Abu Dhabi">Abu Dhabi</option>
-                  <option value="Sharjah">Sharjah</option>
-                  <option value="Ajman">Ajman</option>
-                  <option value="Umm Al Quwain">Umm Al Quwain</option>
-                  <option value="Ras Al Khaimah">Ras Al Khaimah</option>
-                  <option value="Fujairah">Fujairah</option>
-                  <option value="Online - seller registered in the UAE">Online - seller registered in the UAE</option>
-                  <option value="Online - seller outside the UAE">Online - seller outside the UAE</option>
-                  <option value="Not sure">Not sure</option>
-                </select>
-              </div>
-              <div>
-                <label style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.2rem;">What resolution do you want?</label>
-                <select id="intakeResolution" style="width: 100%; padding: 0.45rem; border: 1px solid var(--border-color); border-radius: 6px; font-size: 0.85rem;">
-                  <option value="Refund">Refund</option>
-                  <option value="Replacement">Replacement</option>
-                  <option value="Repair">Repair</option>
-                  <option value="Compensation">Compensation</option>
-                  <option value="Delivery of my order">Delivery of my order</option>
-                  <option value="Correct my bill">Correct my bill</option>
-                  <option value="Not sure">Not sure</option>
-                </select>
-              </div>
-              <div>
-                <label style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.2rem;">Merchant / Store (optional)</label>
-                <input type="text" id="intakeMerchant" placeholder="e.g. ABC Electronics LLC" style="width: 100%; padding: 0.45rem; border: 1px solid var(--border-color); border-radius: 6px; font-size: 0.85rem;">
-              </div>
-              <div>
-                <label style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.2rem;">Purchase Date (optional)</label>
-                <input type="date" id="intakeDate" style="width: 100%; padding: 0.45rem; border: 1px solid var(--border-color); border-radius: 6px; font-size: 0.85rem;">
-              </div>
-              <div>
-                <label style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.2rem;">Amount Paid in AED (optional)</label>
-                <input type="number" id="intakeAmount" placeholder="2500" style="width: 100%; padding: 0.45rem; border: 1px solid var(--border-color); border-radius: 6px; font-size: 0.85rem;">
-              </div>
-            </div>
-            <label style="display: flex; align-items: center; gap: 0.45rem; margin-top: 0.65rem; font-size: 0.8rem; cursor: pointer;">
-              <input type="checkbox" id="intakeConsent" checked>
-              <span>I agree that my description and documents are processed by AI to prepare my case. Nothing is submitted without my approval.</span>
-            </label>
-          </details>
-
           <div id="chatWindow" class="chat-window">
             <div class="chat-bubble chat-assistant">
               Hello! I am your UAE consumer protection assistant. What dispute or purchase problem are you experiencing?
@@ -560,9 +499,9 @@
       <div class="card">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
           <div>
-            <h3 style="margin-bottom: 0.25rem;" data-i18n="review_title">✍️ Review your complaint</h3>
-            <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0;" data-i18n="review_desc">
-              Check the analysis and edit the draft. Nothing is sent to anyone without your approval.
+            <h3 style="margin-bottom: 0.25rem;">✍️ Generated Complaint Dossier & Demand Letter</h3>
+            <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0;">
+              Statutory consumer legal documents drafted under UAE Federal Law No. 15 of 2020.
             </p>
           </div>
           <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
@@ -573,59 +512,35 @@
           </div>
         </div>
 
-        <!-- Mandatory Disclaimer Banner (per n8n JSON) -->
-        <div id="reviewDisclaimerBanner" style="background: #FFF4E5; border-inline-start: 4px solid #E08E0B; padding: 0.75rem 1rem; border-radius: 6px; font-size: 0.86rem; color: #7C2D12; margin-bottom: 1rem;" data-i18n="notice">
-          CivicResolve AI has NOT submitted anything to any authority or merchant. Only you can submit through the official channel. This is guidance, not legal advice, and outcomes are not guaranteed.
-        </div>
-
-        <!-- Structured Analysis Summary -->
-        <div id="reviewSummaryCard" style="background: #F8FAFC; border: 1px solid var(--border-color); border-radius: 8px; padding: 0.85rem 1rem; margin-bottom: 1rem; font-size: 0.86rem;">
-          <div id="reviewSummaryTable">Run an analysis or upload a document to view case reference, jurisdiction, and verification notes.</div>
-        </div>
-
         <div class="grid-2">
           <div>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
-              <h4 style="margin: 0;" data-i18n="edit_complaint">🏛️ Complaint text (you can edit)</h4>
+              <h4 style="margin: 0;">🏛️ Official Government Complaint Dossier</h4>
               <button class="btn-doc-tool" style="font-size: 0.8rem; padding: 0.2rem 0.5rem;" onclick="copyTextToClipboard('officialDossier', this)">📋 Copy Dossier</button>
             </div>
-            <textarea id="officialDossier" class="complaint-editor" style="min-height: 360px; width: 100%; font-family: inherit; font-size: 0.88rem; line-height: 1.5; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 6px;" placeholder="The Official Consumer Complaint Dossier will be drafted here after analyzing your problem and documents..."></textarea>
+            <textarea id="officialDossier" class="complaint-editor" style="min-height: 380px; width: 100%; font-family: inherit; font-size: 0.88rem; line-height: 1.5; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 6px;" placeholder="The Official Consumer Complaint Dossier will be drafted here after analyzing your problem and documents..."></textarea>
           </div>
 
           <div>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
-              <h4 style="margin: 0;" data-i18n="edit_merchant_msg">✉️ Message to the seller (you can edit)</h4>
+              <h4 style="margin: 0;">✉️ Merchant Formal Demand Notice</h4>
               <button class="btn-doc-tool" style="font-size: 0.8rem; padding: 0.2rem 0.5rem;" onclick="copyTextToClipboard('merchantLetter', this)">📋 Copy Notice</button>
             </div>
-            <textarea id="merchantLetter" class="complaint-editor" style="min-height: 360px; width: 100%; font-family: inherit; font-size: 0.88rem; line-height: 1.5; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 6px;" placeholder="Statutory Merchant Demand Letter under UAE Federal Law No. 15 of 2020 will appear here..."></textarea>
+            <textarea id="merchantLetter" class="complaint-editor" style="min-height: 380px; width: 100%; font-family: inherit; font-size: 0.88rem; line-height: 1.5; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 6px;" placeholder="Statutory Merchant Demand Letter under UAE Federal Law No. 15 of 2020 will appear here..."></textarea>
           </div>
         </div>
 
         <div style="margin-top: 1.5rem; padding: 1.2rem; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 8px;">
-          <h4 style="color: #B45309; margin-bottom: 0.65rem;" data-i18n="decision_label">🛡️ Your decision</h4>
-          <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 0.85rem;">
-            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-              <input type="radio" name="reviewDecision" id="decApprove" value="approve" checked>
-              <span style="font-size: 0.9rem; color: #065F46; font-weight: 600;" data-i18n="opt_approve">
-                I approve this complaint. I will submit it myself through the official channel.
-              </span>
-            </label>
-            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-              <input type="radio" name="reviewDecision" id="decDraft" value="draft">
-              <span style="font-size: 0.9rem; color: #78350F; font-weight: 500;" data-i18n="opt_draft">
-                Do not approve. Save as draft only.
-              </span>
-            </label>
-          </div>
+          <h4 style="color: #B45309; margin-bottom: 0.5rem;">🛡️ Human-in-the-Loop Authorization Gate</h4>
           <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; margin-bottom: 0.75rem;">
             <input type="checkbox" id="approvalChk" checked>
-            <span style="font-size: 0.86rem; color: #92400E;" data-i18n="approval_prompt">
-              I confirm the statements and receipts provided are accurate, and I authorize CivicResolve AI to prepare this official filing dossier.
+            <span style="font-size: 0.9rem; color: #92400E; font-weight: 500;" data-i18n="approval_prompt">
+              I verify that the facts and invoices provided are accurate and authorize CivicResolve AI to prepare this official filing dossier.
             </span>
           </label>
           <div>
             <button id="approveBtn" class="btn-primary" style="background: #0D9488;" onclick="handleApproveComplaint()" data-i18n="btn_approve">
-              Continue / Confirm Decision
+              Authorize & Finalize Complaint
             </button>
           </div>
           <div id="approvalSuccessMsg" style="display: none; margin-top: 1rem; background: #D1FAE5; color: #065F46; padding: 0.75rem 1rem; border-radius: 6px; font-weight: 600;" data-i18n="approval_success">
@@ -634,49 +549,23 @@
           <div id="approvalStatus"></div>
         </div>
 
-        <!-- Official Submission Route & Reference Recording (Unlocked upon approval) -->
-        <div id="officialActionsContainer" style="display: none; margin-top: 1.5rem; padding: 1.2rem; background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 8px;">
-          <h4 style="margin-bottom: 0.35rem;" data-i18n="submit_title">🚀 Submit through the official channel</h4>
-          <p style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 0.85rem;" data-i18n="submit_desc">
-            Follow the official route below. When the authority gives you a reference number, enter it here.
-          </p>
-          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem;">
+        <!-- Official Links (Unlocked upon approval) -->
+        <div id="officialActionsContainer" style="display: none; margin-top: 1.5rem;">
+          <h4 style="margin-bottom: 0.5rem;">🚀 Official Submission Channels & Authorized Integrations</h4>
+          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
             <a class="btn-gov" href="https://consumerrights.gov.ae/" target="_blank" rel="noopener" data-i18n="btn_gov_link" style="text-decoration: none; padding: 0.65rem 1.1rem; background: #0F766E; color: #fff; border-radius: 6px; font-weight: 600; display: inline-flex; align-items: center; gap: 0.4rem;">🏛️ Open Dubai Consumer Rights Portal (DET CCCP)</a>
             <a class="btn-n8n" href="https://askdubai.app.n8n.cloud/form/civicresolve" target="_blank" rel="noopener" data-i18n="btn_n8n_link" style="text-decoration: none; padding: 0.65rem 1.1rem; background: #2563EB; color: #fff; border-radius: 6px; font-weight: 600; display: inline-flex; align-items: center; gap: 0.4rem;">📋 Submit via AskDubai Civic Assistant (n8n)</a>
             <a class="btn-secondary" href="https://askdubai.app.n8n.cloud/form/civicresolve-update" target="_blank" rel="noopener" data-i18n="btn_n8n_update" style="text-decoration: none; padding: 0.65rem 1.1rem; background: #475569; color: #fff; border-radius: 6px; font-weight: 600; display: inline-flex; align-items: center; gap: 0.4rem;">🔍 Track / Update Case (n8n)</a>
           </div>
-          <div style="display: flex; gap: 0.65rem; flex-wrap: wrap; align-items: center;">
-            <input type="text" id="officialRefInput" placeholder="Official reference number (if you already have one)" style="flex: 1; min-width: 240px; padding: 0.55rem 0.75rem; border: 1px solid var(--border-color); border-radius: 6px; font-size: 0.88rem;">
-            <button class="btn-primary" onclick="saveOfficialReference()">💾 Save Reference &amp; Schedule Follow-up</button>
-          </div>
-          <div id="referenceSavedBanner" style="margin-top: 0.75rem;"></div>
         </div>
       </div>
     </section>
 
     <!-- Tab 5: Case Management -->
     <section id="casesTab" class="tab-content">
-      <div class="card" style="margin-bottom: 1.25rem;">
-        <h3>🔍 Update / Find My Case</h3>
-        <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 0.85rem;">
-          View your case history and add the official reference number you received after submitting. Both your case reference and email must match.
-        </p>
-        <div class="grid-2" style="gap: 0.75rem; margin-bottom: 0.75rem;">
-          <input type="text" id="lookupCaseRef" placeholder="Case reference (e.g. CR-20261223-AB12C)" style="padding: 0.55rem; border: 1px solid var(--border-color); border-radius: 6px;">
-          <input type="email" id="lookupEmail" placeholder="Email used for the case" style="padding: 0.55rem; border: 1px solid var(--border-color); border-radius: 6px;">
-          <input type="text" id="lookupOfficialRef" placeholder="Official reference number (optional)" style="padding: 0.55rem; border: 1px solid var(--border-color); border-radius: 6px;">
-          <input type="text" id="lookupNote" placeholder="What has happened since? (optional)" style="padding: 0.55rem; border: 1px solid var(--border-color); border-radius: 6px;">
-        </div>
-        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
-          <button class="btn-primary" onclick="handleCaseLookup()">🔎 Open / Update My Case</button>
-          <a href="https://askdubai.app.n8n.cloud/form/civicresolve-update" target="_blank" rel="noopener" style="font-size: 0.86rem; color: #0F766E; font-weight: 600;">Open AskDubai Update Form ↗</a>
-        </div>
-        <div id="caseLookupResult" style="margin-top: 1rem;"></div>
-      </div>
-
       <div class="card">
-        <h3>📁 Active Session Cases</h3>
-        <p style="color: var(--text-muted); margin-bottom: 1rem;">Track and review statutory dispute filings across UAE commercial establishments.</p>
+        <h3>📁 Active Case Management</h3>
+        <p style="color: var(--text-muted); margin-bottom: 1rem;">Track and review statutory dispute filings across Dubai commercial establishments.</p>
         <div id="casesList">
           <div style="padding: 1rem; background: #F8FAFC; border-radius: 6px; margin-bottom: 0.5rem;">
             <strong>CASE-DXB-2026-0042</strong> • Defective Product • Sharaf DG (AED 2,500.00)
