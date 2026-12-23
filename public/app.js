@@ -793,7 +793,6 @@ function buildClientDisputeReply(lang, catTitle, merchant, amount, invoiceRef, l
     );
   }
 }
-}
 
 function renderAnalysisResults(data) {
   appendChatBubble("assistant", data.reply_text);
@@ -1713,12 +1712,22 @@ function resetPracticalSession() {
   if (offDossier) offDossier.value = "";
   if (merchLetter) merchLetter.value = "";
 
-  document.getElementById("docMerchant").textContent = "No document uploaded yet";
-  document.getElementById("docInvoice").textContent = "No document uploaded yet";
-  document.getElementById("docAmount").textContent = "No document uploaded yet";
-  document.getElementById("docDate").textContent = "No document uploaded yet";
-  document.getElementById("docWarranty").textContent = "No document uploaded yet";
-  document.getElementById("docTRN").textContent = "No document uploaded yet";
+  ["docMerchant", "docInvoice", "docAmount", "docDate", "docWarranty", "docTRN"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = "No document uploaded yet";
+  });
+  if (typeof resetDocumentIntelligence === "function") {
+    resetDocumentIntelligence();
+  }
+
+  const summaryTable = document.getElementById("reviewSummaryTable");
+  if (summaryTable) {
+    summaryTable.textContent = "Run an analysis or upload a document to view case reference, jurisdiction, and verification notes.";
+  }
+  const refBanner = document.getElementById("referenceSavedBanner");
+  if (refBanner) refBanner.innerHTML = "";
+  const appSuccess = document.getElementById("approvalSuccessMsg");
+  if (appSuccess) appSuccess.style.display = "none";
 
   const badge = document.getElementById("docConfidenceBadge");
   if (badge) {
